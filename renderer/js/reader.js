@@ -270,25 +270,19 @@ function applyTextHighlight(cfi, color) {
   );
 }
 
-// Atualiza visualmente as marcações do livro
-function refreshTextHighlights() {
+// Redesenha visualmente as marcações do EPUB
+function redrawTextHighlights() {
     if (!currentRendition) return;
 
-    const highlights = getTextHighlights();
+    const views = currentRendition.views();
 
-    highlights.forEach(highlight => {
-        currentRendition.annotations.remove(
-            highlight.cfi,
-            'highlight'
-        );
+    if (!views) return;
 
-        applyTextHighlight(
-            highlight.cfi,
-            highlight.color
-        );
+    views.forEach(view => {
+        if (view.pane && typeof view.pane.render === 'function') {
+            view.pane.render();
+        }
     });
-
-    console.log('Marcações atualizadas:', highlights.length);
 }
 
 // Salva e aplica uma nova marcação
@@ -587,6 +581,15 @@ async function openEPUB(bookData) {
 
         currentRendition = rendition;
 
+        rendition.on('rendered', () => {
+            if (
+                thisOpen !== openGeneration ||
+                currentRendition !== rendition
+            ) return;
+
+            redrawTextHighlights();
+        });
+
         // Detecta quando o usuário seleciona um trecho do texto
         rendition.on('selected', (cfiRange, contents) => {
         if (
@@ -710,11 +713,11 @@ function increaseFont() {
 
   currentFontSize = Math.min(currentFontSize + 10, 200);
 
-   refreshHighlightsAfterRelocation = true;
-
   currentRendition.themes.fontSize(
     `${currentFontSize}%`
   );
+
+  redrawTextHighlights();
 
 }
 
@@ -725,12 +728,11 @@ function decreaseFont() {
 
   currentFontSize = Math.max(currentFontSize - 10, 70);
 
-   refreshHighlightsAfterRelocation = true;
-
-
   currentRendition.themes.fontSize(
     `${currentFontSize}%`
   );
+
+  redrawTextHighlights();
 
 }
 
