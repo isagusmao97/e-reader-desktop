@@ -8,6 +8,8 @@ let currentBookData = null;
 let currentLocation = null;
 let openGeneration = 0;
 
+let refreshHighlightsAfterRelocation = false;
+
 // Elementos da interface
 const readerScreen = document.getElementById('readerScreen');
 const homeScreen = document.getElementById('homeScreen');
@@ -266,6 +268,27 @@ function applyTextHighlight(cfi, color) {
       'mix-blend-mode': 'multiply'
     }
   );
+}
+
+// Atualiza visualmente as marcações do livro
+function refreshTextHighlights() {
+    if (!currentRendition) return;
+
+    const highlights = getTextHighlights();
+
+    highlights.forEach(highlight => {
+        currentRendition.annotations.remove(
+            highlight.cfi,
+            'highlight'
+        );
+
+        applyTextHighlight(
+            highlight.cfi,
+            highlight.color
+        );
+    });
+
+    console.log('Marcações atualizadas:', highlights.length);
 }
 
 // Salva e aplica uma nova marcação
@@ -593,6 +616,11 @@ async function openEPUB(bookData) {
             }
 
             updateProgress(location);
+
+            if (refreshHighlightsAfterRelocation) {
+                refreshHighlightsAfterRelocation = false;
+                refreshTextHighlights();
+            }
         });
 
         // Recupera a última posição de leitura
@@ -682,6 +710,8 @@ function increaseFont() {
 
   currentFontSize = Math.min(currentFontSize + 10, 200);
 
+   refreshHighlightsAfterRelocation = true;
+
   currentRendition.themes.fontSize(
     `${currentFontSize}%`
   );
@@ -694,6 +724,9 @@ function decreaseFont() {
   if (!currentRendition) return;
 
   currentFontSize = Math.max(currentFontSize - 10, 70);
+
+   refreshHighlightsAfterRelocation = true;
+
 
   currentRendition.themes.fontSize(
     `${currentFontSize}%`
