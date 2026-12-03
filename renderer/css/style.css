@@ -662,6 +662,52 @@ body {
   transform: translate(-50%, 0);
 }
 
+/* BOTÃO DE EXCLUIR LIVRO */
+
+.book-card {
+    position: relative;
+}
+
+.delete-book-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 5;
+
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background: rgba(34, 34, 34, 0.75);
+    color: var(--coconut-cream);
+
+    font-size: 14px;
+    cursor: pointer;
+
+    opacity: 0;
+    transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.book-card:hover .delete-book-button {
+    opacity: 1;
+}
+
+.delete-book-button:hover {
+    background: #fff9e4;
+}
+
+@media (hover: none) {
+    .delete-book-button {
+        opacity: 1;
+    }
+}
+
 /* Responsividade */
 
 @media (max-width: 800px) {

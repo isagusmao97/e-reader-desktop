@@ -9,5 +9,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     readBook: (bookId) => ipcRenderer.invoke('books:read', bookId),
 
     updateBookInfo: (bookId, info) =>
-        ipcRenderer.invoke('books:updateInfo', bookId, info)
+        ipcRenderer.invoke('books:updateInfo', bookId, info),
+
+    
+    deleteBook: (bookId) =>
+    ipcRenderer.invoke('books:delete', bookId)
+    
 });

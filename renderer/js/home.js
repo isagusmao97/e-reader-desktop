@@ -38,7 +38,6 @@ function showEmptyLibrary() {
 
 // Cria o cartão de um livro
 
-
 function renderRecentBook(book) {
     const bookCard = document.createElement('div');
     bookCard.classList.add('book-card');
@@ -58,6 +57,50 @@ function renderRecentBook(book) {
         placeholder.textContent = '✦';
         cover.appendChild(placeholder);
     }
+
+    // Botão de excluir livro
+    const deleteButton = document.createElement('button');
+    deleteButton.classList.add('icon-button', 'delete-book-button');
+    deleteButton.type = 'button';
+    deleteButton.title = 'Excluir livro';
+    deleteButton.setAttribute('aria-label', 'Excluir livro');
+    deleteButton.textContent = '✖️';
+
+    deleteButton.addEventListener('click', async (event) => {
+        event.stopPropagation();
+
+        const confirmed = confirm(
+            `Deseja realmente remover "${book.title || book.fileName}" da sua biblioteca?\n\nO arquivo EPUB original não será apagado do computador.`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const result = await window.electronAPI.deleteBook(book.id);
+
+            if (!result || !result.success) {
+                alert(result?.message || 'Não foi possível excluir o livro.');
+                return;
+            }
+
+            // Remove os dados locais associados ao livro
+            localStorage.removeItem(`readingProgress:${book.filePath}`);
+            localStorage.removeItem(`bookmarks:${book.id}`);
+            localStorage.removeItem(`highlights:${book.id}`);
+
+            // Atualiza a biblioteca
+            await loadLibrary();
+
+            // Notificação
+            if (typeof showNotification === 'function') {
+                showNotification('Livro removido da biblioteca!');
+            }
+
+        } catch (error) {
+            console.error('Erro ao excluir livro:', error);
+            alert('Ocorreu um erro ao tentar excluir o livro.');
+        }
+    });
 
     // Informações do livro
     const info = document.createElement('div');
@@ -108,6 +151,7 @@ function renderRecentBook(book) {
 
     bookCard.appendChild(cover);
     bookCard.appendChild(info);
+    bookCard.appendChild(deleteButton);
 
     bookCard.addEventListener('click', () => {
         openSavedBook(book);
@@ -115,7 +159,6 @@ function renderRecentBook(book) {
 
     recentBooks.appendChild(bookCard);
 }
-
 
 // Abre um livro já cadastrado
 async function openSavedBook(book) {

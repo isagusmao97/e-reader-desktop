@@ -144,6 +144,39 @@ ipcMain.handle('books:read', async (_event, bookId) => {
     }
 });
 
+//função de excluir um livro
+ipcMain.handle('books:delete', async (event, bookId) => {
+    try {
+        // Aguarda o carregamento da biblioteca
+        const books = await getLibrary();
+
+        const updatedBooks = books.filter(
+            book => book.id !== bookId
+        );
+
+        if (updatedBooks.length === books.length) {
+            return {
+                success: false,
+                message: 'Livro não encontrado na biblioteca.'
+            };
+        }
+
+        // Salva a biblioteca atualizada
+        await saveLibrary(updatedBooks);
+
+        return {
+            success: true
+        };
+
+    } catch (error) {
+        console.error('Erro ao excluir livro:', error);
+
+        return {
+            success: false,
+            message: 'Não foi possível excluir o livro.'
+        };
+    }
+});
 
 // Atualiza as informações de um livro na biblioteca
 ipcMain.handle('books:updateInfo', async (_event, bookId, info) => {
