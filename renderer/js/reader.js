@@ -368,6 +368,35 @@ function createHighlightToolbar() {
     toolbar.appendChild(button);
   });
 
+  // adicionado botão ao final do menu para que o usuário possa escolher entre marcar ou não aquele texto após selecionar
+  const closeButton = document.createElement('button');
+
+  closeButton.type = 'button';
+  closeButton.textContent = '×';
+  closeButton.title = 'Fechar menu';
+
+  Object.assign(closeButton.style, {
+    width: '25px',
+    height: '25px',
+    border: 'none',
+    background: 'transparent',
+    color: '#222222',
+    fontSize: '22px',
+    cursor: 'pointer',
+    padding: '0',
+    flexShrink: '0'
+  });
+
+  closeButton.addEventListener('mousedown', event => {
+    event.preventDefault();
+  });
+
+  closeButton.addEventListener('click', () => {
+    hideHighlightToolbar();
+  });
+
+  toolbar.appendChild(closeButton);
+
   document.body.appendChild(toolbar);
 
   highlightToolbar = toolbar;
