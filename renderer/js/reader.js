@@ -266,7 +266,7 @@ function applyTextHighlight(cfi, color) {
         event.stopPropagation();
       }
 
-      // Solicita confirmação antes de remover
+      // Solicita confirmação antes de remover a marcação para que o usuário entenda a ação realizada
       const confirmed = window.confirm(
         'Deseja realmente remover esta marcação?'
       );
