@@ -254,13 +254,27 @@ function saveTextHighlights(highlights) {
 }
 
 // Aplica uma marcação no EPUB
+
 function applyTextHighlight(cfi, color) {
   if (!currentRendition) return;
 
   currentRendition.annotations.highlight(
     cfi,
     {},
-    null,
+    (event) => {
+      if (event) {
+        event.stopPropagation();
+      }
+
+      // Solicita confirmação antes de remover
+      const confirmed = window.confirm(
+        'Deseja realmente remover esta marcação?'
+      );
+
+      if (confirmed) {
+        removeTextHighlight(cfi);
+      }
+    },
     'custom-highlight',
     {
       fill: color,
@@ -269,6 +283,33 @@ function applyTextHighlight(cfi, color) {
     }
   );
 }
+
+// Remove uma marcação existente
+function removeTextHighlight(cfi) {
+  if (!currentBookData || !cfi) return;
+
+  const highlights = getTextHighlights();
+
+  const updatedHighlights = highlights.filter(
+    highlight => highlight.cfi !== cfi
+  );
+
+  // Verifica se encontrou a marcação
+  if (updatedHighlights.length === highlights.length) {
+    return;
+  }
+
+  // Remove visualmente do EPUB
+  if (currentRendition) {
+    currentRendition.annotations.remove(cfi, 'highlight');
+  }
+
+  // Atualiza o armazenamento
+  saveTextHighlights(updatedHighlights);
+
+  showNotification('Marcação removida com sucesso!');
+}
+
 
 // Redesenha visualmente as marcações do EPUB
 function redrawTextHighlights() {
